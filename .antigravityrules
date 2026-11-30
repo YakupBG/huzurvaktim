@@ -1,0 +1,30 @@
+# 🌟 Bütünleşik AGY Material 3 Ezan Uygulaması Tema Kuralları (M3 & Material You)
+
+### 1. Tasarım Felsefesi ve Bileşen Kuralları
+- **Bileşen Yapısı:** Tüm kartlar M3 `Elevated Card` standartlarına uyacak, `rounded-3xl` (24px) köşe yuvarlatmalarına sahip olacak ve kartlar arasında net görsel hiyerarşi bulunacaktır.
+- **Kodlama Kuralı:** Bileşenler içinde kesinlikle sert kodlanmış (hardcoded) HEX renkleri yazılmayacak. Tüm renkler `AppThemePalette` / `themeProvider` renk jetonlarından dinamik çekilecektir.
+- **Erişilebilirlik:** Metin ve arka plan renk kontrastları her zaman WCAG AA standartlarına uygun tutulacaktır.
+
+---
+
+### 2. Ana Tema Paleti: Material 3 'Midnight Emerald' (Varsayılan Koyu Mod)
+- `sys-color-primary`: `#2D6A4F` (Derin Zümrüt)
+- `sys-color-on-primary`: `#FFFFFF`
+- `sys-color-primary-container`: `#1B4332` (Aktif Vakit Kart Arka Planı)
+- `sys-color-secondary` / `accent`: `#D4AF37` (Mat Şampanya Altını)
+- `sys-color-background`: `#0B130E` (Gece Zümrüdü)
+- `sys-color-surface`: `#14231A` (Pasif Vakit Kartları)
+- `sys-color-surface-variant`: `#1E3326` (Kart Kenarlıkları)
+- `sys-color-on-surface-variant`: `#8B9E93` (Geçmiş Vakit Metinleri)
+
+**Görsel Kural:** Aktif namaz vakti kartı `sys-color-primary-container` (#1B4332) zeminine, `#D4AF37` mat şampanya altını çerçeveye ve ışıma efektine sahip olacaktır.
+
+---
+
+### 3. Dinamik Vakit Geçiş Yöneticisi (Dynamic Theme Manager)
+1. **İmsak / Güneş (Şafak Paleti):**
+   - `primary`: `#D97706` | `background`: `#1F1917` | `surface`: `#2D231F` | `cardBorder`: `#42322B`
+2. **Öğle / İkindi (Gündüz Paleti - Ferah Mod):**
+   - `primary`: `#0284C7` | `background`: `#F8FAFC` | `surface`: `#FFFFFF` | `onSurface`: `#0F172A` | `cardBorder`: `#E2E8F0`
+3. **Akşam / Yatsı (Gece Paleti - Mistik Mor & Lacivert):**
+   - `primary`: `#4F46E5` | `accent`: `#F59E0B` | `background`: `#0F172A` | `surface`: `#1E293B` | `cardBorder`: `#334155`

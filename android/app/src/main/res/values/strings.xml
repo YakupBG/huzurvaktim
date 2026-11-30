@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Huzur Vaktim Ezan Vakitleri</string>
+
+    <!-- Widget Picker Labels & Descriptions -->
+    <string name="next_prayer_widget_label">Vakit &amp; Geri Sayım (2x1)</string>
+    <string name="next_prayer_widget_description">Sıradaki ezan vakti adını, saatini ve kalan süreyi gösteren kompakt widget.</string>
+
+    <string name="prayer_widget_label">Günlük Ezan Vakitleri (4x1)</string>
+    <string name="prayer_widget_description">İmsak, Güneş, Öğle, İkindi, Akşam ve Yatsı saatlerini tek sırada sunan widget.</string>
+
+
+    <string name="combined_widget_label">Ezan Vakitleri + Ayet/Hadis (4x2)</string>
+    <string name="combined_widget_description">Namaz vakitlerini, kalan süreyi ve günün ayet/hadis/duasını birleştiren tam widget.</string>
+</resources>

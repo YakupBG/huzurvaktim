@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="6dp"
+    android:background="@drawable/widget_background">
+
+    <!-- Header Row (Identical to 4x1) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="4dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="4dp">
+
+            <TextView
+                android:id="@+id/widget_city"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📍 Konya - Selçuklu"
+                android:textColor="#EC4899"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/widget_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="3 Ağustos - 17 Safer 1448"
+                android:textColor="#334155"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical|end"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="8dp">
+
+            <TextView
+                android:id="@+id/widget_timer_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="İmsak Vaktine Kalan Süre: "
+                android:textColor="#64748B"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:singleLine="true" />
+
+            <Chronometer
+                android:id="@+id/widget_timer_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#0F172A"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                android:countDown="true"
+                android:singleLine="true" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 6 Prayer Columns (Identical to 4x1) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="6">
+
+        <!-- 1. İmsak -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="1dp">
+
+            <ImageView
+                android:id="@+id/widget_imsak_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/active_prayer_bg"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="4dp"
+                android:paddingHorizontal="1dp">
+                <TextView android:id="@+id/widget_imsak_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="İmsak" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" />
+                <TextView android:id="@+id/widget_imsak_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="04:12" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:layout_marginTop="1dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- 2. Güneş -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="1dp">
+
+            <ImageView
+                android:id="@+id/widget_gunes_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/inactive_prayer_bg"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="4dp"
+                android:paddingHorizontal="1dp">
+                <TextView android:id="@+id/widget_gunes_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Güneş" android:textColor="#64748B" android:textSize="10.5sp" android:textStyle="bold" />
+                <TextView android:id="@+id/widget_gunes_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:48" android:textColor="#0F172A" android:textSize="12sp" android:textStyle="bold" android:layout_marginTop="1dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- 3. Öğle -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="1dp">
+
+            <ImageView
+                android:id="@+id/widget_ogle_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/inactive_prayer_bg"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="4dp"
+                android:paddingHorizontal="1dp">
+                <TextView android:id="@+id/widget_ogle_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Öğle" android:textColor="#64748B" android:textSize="10.5sp" android:textStyle="bold" />
+                <TextView android:id="@+id/widget_ogle_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="13:01" android:textColor="#0F172A" android:textSize="12sp" android:textStyle="bold" android:layout_marginTop="1dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- 4. İkindi -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="1dp">
+
+            <ImageView
+                android:id="@+id/widget_ikindi_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/inactive_prayer_bg"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="4dp"
+                android:paddingHorizontal="1dp">
+                <TextView android:id="@+id/widget_ikindi_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="İkindi" android:textColor="#64748B" android:textSize="10.5sp" android:textStyle="bold" />
+                <TextView android:id="@+id/widget_ikindi_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16:50" android:textColor="#0F172A" android:textSize="12sp" android:textStyle="bold" android:layout_marginTop="1dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- 5. Akşam -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="1dp">
+
+            <ImageView
+                android:id="@+id/widget_aksam_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/inactive_prayer_bg"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="4dp"
+                android:paddingHorizontal="1dp">
+                <TextView android:id="@+id/widget_aksam_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Akşam" android:textColor="#64748B" android:textSize="10.5sp" android:textStyle="bold" />
+                <TextView android:id="@+id/widget_aksam_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20:05" android:textColor="#0F172A" android:textSize="12sp" android:textStyle="bold" android:layout_marginTop="1dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- 6. Yatsı -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_margin="1dp">
+
+            <ImageView
+                android:id="@+id/widget_yatsi_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/inactive_prayer_bg"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:paddingVertical="4dp"
+                android:paddingHorizontal="1dp">
+                <TextView android:id="@+id/widget_yatsi_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Yatsı" android:textColor="#64748B" android:textSize="10.5sp" android:textStyle="bold" />
+                <TextView android:id="@+id/widget_yatsi_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21:34" android:textColor="#0F172A" android:textSize="12sp" android:textStyle="bold" android:layout_marginTop="1dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+    </LinearLayout>
+
+    <!-- Additional 2nd Row Card: Daily Content (Ayet / Hadis / Duâ) -->
+    <LinearLayout
+        android:id="@+id/combined_daily_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="5dp"
+        android:paddingVertical="7dp"
+        android:paddingHorizontal="9dp"
+        android:background="@drawable/inactive_prayer_bg">
+
+        <TextView
+            android:id="@+id/combined_daily_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="📖 Günün Ayeti"
+            android:textColor="#EC4899"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/combined_daily_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sabret! Şüphesiz Allah'ın vaadi haktır."
+            android:textColor="#0F172A"
+            android:textSize="12sp"
+            android:maxLines="4"
+            android:ellipsize="end"
+            android:lineSpacingExtra="2dp"
+            android:layout_marginTop="3dp" />
+
+        <TextView
+            android:id="@+id/combined_daily_source"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="— Rûm Suresi, 60. Ayet"
+            android:textColor="#64748B"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_marginTop="3dp" />
+    </LinearLayout>
+
+</LinearLayout>

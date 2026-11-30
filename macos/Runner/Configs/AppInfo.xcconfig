@@ -1,0 +1,4 @@
+// Application-level settings for the Runner target.
+PRODUCT_NAME = huzur_vaktim
+PRODUCT_BUNDLE_IDENTIFIER = com.huzurvaktim.ezanvakitleri
+PRODUCT_COPYRIGHT = Copyright © 2026 Huzur Vaktim. All rights reserved.

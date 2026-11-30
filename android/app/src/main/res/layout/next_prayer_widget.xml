@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="5dp"
+    android:gravity="center_vertical"
+    android:background="@drawable/widget_background">
+
+    <!-- Line 1: City (Full Width) -->
+    <TextView
+        android:id="@+id/next_widget_city"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="📍 Konya - Selçuklu"
+        android:textColor="#EC4899"
+        android:textSize="11.5sp"
+        android:textStyle="bold"
+        android:layout_marginStart="2dp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <!-- Line 2: Date (Full Width) -->
+    <TextView
+        android:id="@+id/next_widget_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="5 Ağustos - 19 Safer 1448"
+        android:textColor="#334155"
+        android:textSize="11.5sp"
+        android:textStyle="bold"
+        android:layout_marginTop="1dp"
+        android:layout_marginStart="2dp"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <!-- Line 3: Next Prayer Hero Box -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="4dp"
+        android:paddingVertical="4dp"
+        android:paddingHorizontal="6dp"
+        android:background="@drawable/inactive_prayer_bg">
+
+        <!-- Left: Next Prayer Badge (Fixed Dimensions for Solid Tint Background) -->
+        <FrameLayout
+            android:layout_width="65dp"
+            android:layout_height="42dp">
+
+            <ImageView
+                android:id="@+id/next_widget_badge_bg"
+                android:layout_width="65dp"
+                android:layout_height="42dp"
+                android:src="@drawable/active_prayer_bg"
+                android:scaleType="fitXY" />
+
+            <LinearLayout
+                android:layout_width="65dp"
+                android:layout_height="42dp"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/next_widget_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="İkindi"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/next_widget_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="16:50"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="1dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Right: Timer with "İkindi vaktine kalan süre" (LEFT ALIGNED WITH MARGIN) -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_vertical|start"
+            android:layout_marginStart="10dp">
+
+            <TextView
+                android:id="@+id/next_widget_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⏱️ İkindi vaktine kalan süre"
+                android:textColor="#64748B"
+                android:textSize="9.5sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <Chronometer
+                android:id="@+id/next_widget_remaining"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#0F172A"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:countDown="true"
+                android:singleLine="true"
+                android:layout_marginTop="-2dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
