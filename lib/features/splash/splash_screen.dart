@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/theme_provider.dart';
+import '../onboarding/tanitim_ekrani.dart';
+import '../prayer_times/prayer_times_provider.dart';
 import '../prayer_times/presentation/screens/ana_ekran.dart';
 
 class HuzurVaktimSplashScreen extends ConsumerStatefulWidget {
@@ -34,13 +36,17 @@ class _HuzurVaktimSplashScreenState extends ConsumerState<HuzurVaktimSplashScree
 
     _animController.forward();
 
-    // 2.5 saniye sonra AnaEkran'a geçiş yap
+    // 2.5 saniye sonra ilk açılışsa TanitimEkrani'na, değilse doğrudan AnaEkran'a geçiş yap
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
+        final prefs = ref.read(sharedPreferencesProvider);
+        final tanitimTamamlandi = prefs.getBool(TanitimEkrani.prefKey) ?? false;
+        final hedefEkran = tanitimTamamlandi ? const AnaEkran() : const TanitimEkrani();
+
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
             transitionDuration: const Duration(milliseconds: 600),
-            pageBuilder: (context, animation, secondaryAnimation) => const AnaEkran(),
+            pageBuilder: (context, animation, secondaryAnimation) => hedefEkran,
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
             },

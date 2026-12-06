@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,13 +21,48 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
   bool _soundEnabled = true;
   String _activeZikirName = 'Sübhanallah';
 
+  // Hızlı ardışık çekimlerde sesin kesilmemesi için çoklu düşük gecikmeli oynatıcı havuzu
+  final List<AudioPlayer> _beadPlayers = List.generate(4, (_) => AudioPlayer());
+  final AudioPlayer _imamePlayer = AudioPlayer();
+  int _beadPoolIndex = 0;
+
   final List<Map<String, dynamic>> _presetZikirs = [
-    {'name': 'Sübhanallah', 'arabic': 'سُبْحَانَ اللَّهِ', 'target': 33, 'isCustom': false},
-    {'name': 'Elhamdülillah', 'arabic': 'الْحَمْدُ لِلَّهِ', 'target': 33, 'isCustom': false},
-    {'name': 'Allahu Ekber', 'arabic': 'اللَّهُ أَكْبَرُ', 'target': 33, 'isCustom': false},
-    {'name': 'Lâ ilâhe illallâh', 'arabic': 'لَا إِلٰهَ إِلَّا اللَّهُ', 'target': 100, 'isCustom': false},
-    {'name': 'Estagfirullah', 'arabic': 'أَسْتَغْفِرُ اللَّهَ', 'target': 100, 'isCustom': false},
-    {'name': 'Salavat-ı Şerife', 'arabic': 'اللَّهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ', 'target': 100, 'isCustom': false},
+    {
+      'name': 'Sübhanallah',
+      'arabic': 'سُبْحَانَ اللَّهِ',
+      'target': 33,
+      'isCustom': false,
+    },
+    {
+      'name': 'Elhamdülillah',
+      'arabic': 'الْحَمْدُ لِلَّهِ',
+      'target': 33,
+      'isCustom': false,
+    },
+    {
+      'name': 'Allahu Ekber',
+      'arabic': 'اللَّهُ أَكْبَرُ',
+      'target': 33,
+      'isCustom': false,
+    },
+    {
+      'name': 'Lâ ilâhe illallâh',
+      'arabic': 'لَا إِلٰهَ إِلَّا اللَّهُ',
+      'target': 100,
+      'isCustom': false,
+    },
+    {
+      'name': 'Estagfirullah',
+      'arabic': 'أَسْتَغْفِرُ اللَّهَ',
+      'target': 100,
+      'isCustom': false,
+    },
+    {
+      'name': 'Salavat-ı Şerife',
+      'arabic': 'اللَّهُمَّ صَلِّ عَلَىٰ سَيِّدِنَا مُحَمَّدٍ',
+      'target': 100,
+      'isCustom': false,
+    },
   ];
 
   List<Map<String, dynamic>> _customZikirs = [];
@@ -33,7 +70,75 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
   @override
   void initState() {
     super.initState();
+    _initTasbihAudio();
     _loadState();
+  }
+
+  Future<void> _initTasbihAudio() async {
+    try {
+      final audioContext = AudioContext(
+        android: const AudioContextAndroid(
+          isSpeakerphoneOn: false,
+          stayAwake: false,
+          contentType: AndroidContentType.sonification,
+          usageType: AndroidUsageType.media,
+          audioFocus: AndroidAudioFocus.none,
+        ),
+      );
+
+      for (final player in _beadPlayers) {
+        if (!kIsWeb) {
+          await player.setAudioContext(audioContext);
+          await player.setPlayerMode(PlayerMode.lowLatency);
+        }
+        await player.setReleaseMode(ReleaseMode.stop);
+        await player.setVolume(1.0);
+        await player.setSource(AssetSource('audio/tesbih_tane.wav'));
+      }
+
+      if (!kIsWeb) {
+        await _imamePlayer.setAudioContext(audioContext);
+        await _imamePlayer.setPlayerMode(PlayerMode.lowLatency);
+      }
+      await _imamePlayer.setReleaseMode(ReleaseMode.stop);
+      await _imamePlayer.setVolume(1.0);
+      await _imamePlayer.setSource(AssetSource('audio/tesbih_imame.wav'));
+    } catch (e) {
+      debugPrint('Tesbih sesi başlatma hatası: $e');
+    }
+  }
+
+  Future<void> _playTasbihSound({required bool isImame}) async {
+    try {
+      if (isImame) {
+        await _imamePlayer.stop();
+        await _imamePlayer.play(
+          AssetSource('audio/tesbih_imame.wav'),
+          volume: 1.0,
+          mode: kIsWeb ? PlayerMode.mediaPlayer : PlayerMode.lowLatency,
+        );
+      } else {
+        final player = _beadPlayers[_beadPoolIndex];
+        _beadPoolIndex = (_beadPoolIndex + 1) % _beadPlayers.length;
+        await player.stop();
+        await player.play(
+          AssetSource('audio/tesbih_tane.wav'),
+          volume: 1.0,
+          mode: kIsWeb ? PlayerMode.mediaPlayer : PlayerMode.lowLatency,
+        );
+      }
+    } catch (e) {
+      debugPrint('Tesbih sesi çalma hatası: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final player in _beadPlayers) {
+      player.dispose();
+    }
+    _imamePlayer.dispose();
+    super.dispose();
   }
 
   Future<void> _loadState() async {
@@ -43,7 +148,9 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
     if (customZikirsJson != null && customZikirsJson.isNotEmpty) {
       try {
         final List decoded = jsonDecode(customZikirsJson);
-        loadedCustoms = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+        loadedCustoms = decoded
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
       } catch (e) {
         debugPrint("Özel zikirler yüklenirken hata: $e");
       }
@@ -70,18 +177,21 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
   }
 
   void _increment() {
+    final nextCount = _counter + 1;
+    final hitTarget = _target > 0 && (nextCount % _target == 0);
+
     if (_soundEnabled) {
-      SystemSound.play(SystemSoundType.click);
+      _playTasbihSound(isImame: hitTarget);
       HapticFeedback.selectionClick();
     } else {
       HapticFeedback.lightImpact();
     }
     setState(() {
-      _counter++;
+      _counter = nextCount;
       _totalCount++;
     });
 
-    if (_counter == _target) {
+    if (hitTarget) {
       HapticFeedback.vibrate();
     }
     _saveState();
@@ -104,7 +214,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
     _saveState();
   }
 
-  List<Map<String, dynamic>> get _allZikirs => [..._presetZikirs, ..._customZikirs];
+  List<Map<String, dynamic>> get _allZikirs => [
+    ..._presetZikirs,
+    ..._customZikirs,
+  ];
 
   Map<String, dynamic>? get _currentZikirData {
     final list = _allZikirs;
@@ -150,7 +263,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close_rounded, color: activeTheme.subtitleColor),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: activeTheme.subtitleColor,
+                    ),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -170,7 +286,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: activeTheme.primaryAccent, width: 2),
+                    borderSide: BorderSide(
+                      color: activeTheme.primaryAccent,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -178,7 +297,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
               TextField(
                 controller: arabicController,
                 textDirection: TextDirection.rtl,
-                style: TextStyle(color: activeTheme.primaryAccent, fontSize: 16),
+                style: TextStyle(
+                  color: activeTheme.primaryAccent,
+                  fontSize: 16,
+                ),
                 decoration: InputDecoration(
                   labelText: 'Arapça Okunuşu (İsteğe Bağlı)',
                   labelStyle: TextStyle(color: activeTheme.subtitleColor),
@@ -189,7 +311,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: activeTheme.primaryAccent, width: 2),
+                    borderSide: BorderSide(
+                      color: activeTheme.primaryAccent,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -207,7 +332,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: activeTheme.primaryAccent, width: 2),
+                    borderSide: BorderSide(
+                      color: activeTheme.primaryAccent,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -218,8 +346,14 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                   return ActionChip(
                     label: Text('$cnt'),
                     backgroundColor: activeTheme.cardBackground,
-                    labelStyle: TextStyle(color: activeTheme.primaryAccent, fontSize: 12, fontWeight: FontWeight.bold),
-                    side: BorderSide(color: activeTheme.primaryAccent.withValues(alpha: 0.5)),
+                    labelStyle: TextStyle(
+                      color: activeTheme.primaryAccent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    side: BorderSide(
+                      color: activeTheme.primaryAccent.withValues(alpha: 0.5),
+                    ),
                     onPressed: () {
                       targetController.text = '$cnt';
                     },
@@ -229,23 +363,33 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 icon: const Icon(Icons.check_rounded, color: Colors.black87),
-                label: const Text('Zikri Kaydet & Başla', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 15)),
+                label: const Text(
+                  'Zikri Kaydet & Başla',
+                  style: TextStyle(
+                    color: Colors.black87,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: activeTheme.primaryAccent,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
                 onPressed: () {
                   final name = nameController.text.trim();
                   final arabic = arabicController.text.trim();
-                  final target = int.tryParse(targetController.text.trim()) ?? 100;
+                  final target =
+                      int.tryParse(targetController.text.trim()) ?? 100;
                   if (name.isNotEmpty) {
                     setState(() {
                       final newZikir = {
                         'name': name,
                         'arabic': arabic.isNotEmpty ? arabic : name,
                         'target': target,
-                        'isCustom': true
+                        'isCustom': true,
                       };
                       _customZikirs.add(newZikir);
                       _activeZikirName = name;
@@ -272,7 +416,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: activeTheme.cardBackground,
-        title: Text('Hedef Sayısını Düzenle', style: TextStyle(color: activeTheme.primaryAccent, fontSize: 16)),
+        title: Text(
+          'Hedef Sayısını Düzenle',
+          style: TextStyle(color: activeTheme.primaryAccent, fontSize: 16),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -290,7 +437,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: activeTheme.primaryAccent, width: 2),
+                  borderSide: BorderSide(
+                    color: activeTheme.primaryAccent,
+                    width: 2,
+                  ),
                 ),
               ),
             ),
@@ -301,8 +451,13 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                 return ActionChip(
                   label: Text('$cnt'),
                   backgroundColor: activeTheme.cardBackground,
-                  labelStyle: TextStyle(color: activeTheme.primaryAccent, fontSize: 11),
-                  side: BorderSide(color: activeTheme.primaryAccent.withValues(alpha: 0.4)),
+                  labelStyle: TextStyle(
+                    color: activeTheme.primaryAccent,
+                    fontSize: 11,
+                  ),
+                  side: BorderSide(
+                    color: activeTheme.primaryAccent.withValues(alpha: 0.4),
+                  ),
                   onPressed: () => targetController.text = '$cnt',
                 );
               }).toList(),
@@ -312,7 +467,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('İptal', style: TextStyle(color: activeTheme.subtitleColor)),
+            child: Text(
+              'İptal',
+              style: TextStyle(color: activeTheme.subtitleColor),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -325,7 +483,13 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                 Navigator.pop(ctx);
               }
             },
-            child: Text('Güncelle', style: TextStyle(color: activeTheme.primaryAccent, fontWeight: FontWeight.bold)),
+            child: Text(
+              'Güncelle',
+              style: TextStyle(
+                color: activeTheme.primaryAccent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -338,12 +502,21 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: activeTheme.cardBackground,
-        title: Text('Zikri Sil', style: TextStyle(color: activeTheme.primaryAccent)),
-        content: Text('"$zikirName" zikrini silmek istediğinize emin misiniz?', style: TextStyle(color: activeTheme.textColor)),
+        title: Text(
+          'Zikri Sil',
+          style: TextStyle(color: activeTheme.primaryAccent),
+        ),
+        content: Text(
+          '"$zikirName" zikrini silmek istediğinize emin misiniz?',
+          style: TextStyle(color: activeTheme.textColor),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('İptal', style: TextStyle(color: activeTheme.subtitleColor)),
+            child: Text(
+              'İptal',
+              style: TextStyle(color: activeTheme.subtitleColor),
+            ),
           ),
           TextButton(
             onPressed: () {
@@ -358,7 +531,13 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
               });
               _saveState();
             },
-            child: const Text('Sil', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Sil',
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -380,7 +559,11 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
         appBar: AppBar(
           title: Text(
             'Akıllı Zikirmatik',
-            style: TextStyle(color: activeTheme.textColor, fontWeight: FontWeight.bold, fontSize: 18),
+            style: TextStyle(
+              color: activeTheme.textColor,
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
           ),
           backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
@@ -390,19 +573,31 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
           actions: [
             IconButton(
               icon: Icon(
-                _soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                color: _soundEnabled ? activeTheme.primaryAccent : activeTheme.subtitleColor,
+                _soundEnabled
+                    ? Icons.volume_up_rounded
+                    : Icons.volume_off_rounded,
+                color: _soundEnabled
+                    ? activeTheme.primaryAccent
+                    : activeTheme.subtitleColor,
               ),
-              tooltip: _soundEnabled ? 'Tıklama Sesini Kapat' : 'Tıklama Sesini Aç',
+              tooltip: _soundEnabled
+                  ? 'Tesbih Sesini Kapat'
+                  : 'Tesbih Sesini Aç',
               onPressed: () {
                 setState(() {
                   _soundEnabled = !_soundEnabled;
                 });
+                if (_soundEnabled) {
+                  _playTasbihSound(isImame: false);
+                }
                 _saveState();
               },
             ),
             IconButton(
-              icon: Icon(Icons.refresh_rounded, color: activeTheme.primaryAccent),
+              icon: Icon(
+                Icons.refresh_rounded,
+                color: activeTheme.primaryAccent,
+              ),
               tooltip: 'Tümünü Sıfırla',
               onPressed: _resetAllStats,
             ),
@@ -424,7 +619,11 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                       return Padding(
                         padding: const EdgeInsets.only(right: 8.0),
                         child: ActionChip(
-                          avatar: Icon(Icons.add_circle_outline_rounded, color: activeTheme.primaryAccent, size: 18),
+                          avatar: Icon(
+                            Icons.add_circle_outline_rounded,
+                            color: activeTheme.primaryAccent,
+                            size: 18,
+                          ),
                           label: Text(
                             '＋ Özel Zikir Ekle',
                             style: TextStyle(
@@ -434,7 +633,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                             ),
                           ),
                           backgroundColor: activeTheme.cardBackground,
-                          side: BorderSide(color: activeTheme.primaryAccent, width: 1.5),
+                          side: BorderSide(
+                            color: activeTheme.primaryAccent,
+                            width: 1.5,
+                          ),
                           onPressed: _addCustomZikir,
                         ),
                       );
@@ -448,25 +650,36 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                     return Padding(
                       padding: const EdgeInsets.only(right: 8.0),
                       child: GestureDetector(
-                        onLongPress: isCustom ? () => _deleteCustomZikir(item['name']) : null,
+                        onLongPress: isCustom
+                            ? () => _deleteCustomZikir(item['name'])
+                            : null,
                         child: ChoiceChip(
                           label: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(item['name']),
-                              if (itemArabic.isNotEmpty && itemArabic != item['name']) ...[
+                              if (itemArabic.isNotEmpty &&
+                                  itemArabic != item['name']) ...[
                                 const SizedBox(width: 4),
                                 Text(
                                   '($itemArabic)',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: isSelected ? Colors.black87 : activeTheme.primaryAccent,
+                                    color: isSelected
+                                        ? Colors.black87
+                                        : activeTheme.primaryAccent,
                                   ),
                                 ),
                               ],
                               if (isCustom) ...[
                                 const SizedBox(width: 4),
-                                Icon(Icons.bookmark_rounded, size: 12, color: isSelected ? Colors.black87 : activeTheme.primaryAccent),
+                                Icon(
+                                  Icons.bookmark_rounded,
+                                  size: 12,
+                                  color: isSelected
+                                      ? Colors.black87
+                                      : activeTheme.primaryAccent,
+                                ),
                               ],
                             ],
                           ),
@@ -474,12 +687,18 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                           selectedColor: activeTheme.primaryAccent,
                           backgroundColor: activeTheme.cardBackground,
                           labelStyle: TextStyle(
-                            color: isSelected ? Colors.black87 : activeTheme.textColor,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            color: isSelected
+                                ? Colors.black87
+                                : activeTheme.textColor,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                             fontSize: 12,
                           ),
                           side: BorderSide(
-                            color: isSelected ? activeTheme.primaryAccent : activeTheme.cardBorder,
+                            color: isSelected
+                                ? activeTheme.primaryAccent
+                                : activeTheme.cardBorder,
                           ),
                           onSelected: (selected) {
                             if (selected) {
@@ -501,7 +720,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
 
               // Aktif Zikir Kartı & Arapça Hat & Hedef / Toplam Göstergesi
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: activeTheme.cardBackground,
                   borderRadius: BorderRadius.circular(16),
@@ -539,11 +761,18 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                             children: [
                               Text(
                                 'Hedef: $_target',
-                                style: TextStyle(color: activeTheme.subtitleColor, fontSize: 12, fontWeight: FontWeight.w600),
+                                style: TextStyle(
+                                  color: activeTheme.subtitleColor,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                               Text(
                                 '  •  ',
-                                style: TextStyle(color: activeTheme.subtitleColor, fontSize: 12),
+                                style: TextStyle(
+                                  color: activeTheme.subtitleColor,
+                                  fontSize: 12,
+                                ),
                               ),
                               Text(
                                 'Toplam Çekilen: $_totalCount',
@@ -558,7 +787,11 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                                 message: 'Toplamı Sıfırla',
                                 child: InkWell(
                                   onTap: _resetAllStats,
-                                  child: Icon(Icons.refresh_rounded, size: 14, color: activeTheme.primaryAccent),
+                                  child: Icon(
+                                    Icons.refresh_rounded,
+                                    size: 14,
+                                    color: activeTheme.primaryAccent,
+                                  ),
                                 ),
                               ),
                             ],
@@ -567,7 +800,11 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                       ),
                     ),
                     IconButton(
-                      icon: Icon(Icons.edit_outlined, color: activeTheme.primaryAccent, size: 22),
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        color: activeTheme.primaryAccent,
+                        size: 22,
+                      ),
                       tooltip: 'Hedefi Değiştir',
                       onPressed: _editCurrentTarget,
                     ),
@@ -589,7 +826,9 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                         child: CircularProgressIndicator(
                           value: progress,
                           strokeWidth: 10,
-                          backgroundColor: activeTheme.textColor.withValues(alpha: 0.08),
+                          backgroundColor: activeTheme.textColor.withValues(
+                            alpha: 0.08,
+                          ),
                           color: activeTheme.primaryAccent,
                         ),
                       ),
@@ -599,7 +838,10 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: activeTheme.cardBackground,
-                          border: Border.all(color: activeTheme.primaryAccent, width: 2),
+                          border: Border.all(
+                            color: activeTheme.primaryAccent,
+                            width: 2,
+                          ),
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -636,12 +878,30 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      icon: Icon(Icons.rotate_left_rounded, color: activeTheme.primaryAccent, size: 16),
-                      label: Text('Sayacı Sıfırla (0)', style: TextStyle(color: activeTheme.primaryAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                      icon: Icon(
+                        Icons.rotate_left_rounded,
+                        color: activeTheme.primaryAccent,
+                        size: 16,
+                      ),
+                      label: Text(
+                        'Sayacı Sıfırla (0)',
+                        style: TextStyle(
+                          color: activeTheme.primaryAccent,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        side: BorderSide(color: activeTheme.primaryAccent.withValues(alpha: 0.6), width: 1.4),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        side: BorderSide(
+                          color: activeTheme.primaryAccent.withValues(
+                            alpha: 0.6,
+                          ),
+                          width: 1.4,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                       onPressed: _resetCounterOnly,
                     ),
@@ -649,12 +909,28 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: OutlinedButton.icon(
-                      icon: const Icon(Icons.delete_forever_rounded, color: Colors.redAccent, size: 16),
-                      label: const Text('Tümünü Sıfırla (0)', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 12)),
+                      icon: const Icon(
+                        Icons.delete_forever_rounded,
+                        color: Colors.redAccent,
+                        size: 16,
+                      ),
+                      label: const Text(
+                        'Tümünü Sıfırla (0)',
+                        style: TextStyle(
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 10),
-                        side: const BorderSide(color: Colors.redAccent, width: 1.4),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        side: const BorderSide(
+                          color: Colors.redAccent,
+                          width: 1.4,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                       onPressed: _resetAllStats,
                     ),
@@ -669,11 +945,18 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
                 children: [
                   Text(
                     'Hedefe Ulaşıldı Mı? ',
-                    style: TextStyle(color: activeTheme.subtitleColor, fontSize: 12),
+                    style: TextStyle(
+                      color: activeTheme.subtitleColor,
+                      fontSize: 12,
+                    ),
                   ),
                   Icon(
-                    _counter >= _target ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                    color: _counter >= _target ? Colors.greenAccent : activeTheme.subtitleColor,
+                    _counter >= _target
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    color: _counter >= _target
+                        ? Colors.greenAccent
+                        : activeTheme.subtitleColor,
                     size: 18,
                   ),
                 ],
