@@ -10,7 +10,6 @@ import 'prayer_helper.dart';
 
 class WidgetHelper {
   static Future<void> updateWidgetFromCache(SharedPreferences prefs) async {
-    if (kIsWeb) return;
     try {
       final sehirId = prefs.getString('secili_sehir_id') ?? '9676';
       final rawSehirAdi = prefs.getString('secili_sehir_adi') ?? 'Konya - Selçuklu';
@@ -27,7 +26,6 @@ class WidgetHelper {
   }
 
   static Future<void> updateWidgetTheme(AppThemePalette theme) async {
-    if (kIsWeb) return;
     try {
       final cardBgHex =
           '#${theme.cardBackground.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}';
@@ -82,7 +80,6 @@ class WidgetHelper {
     required String cityName,
     required PrayerTimesModel vakitler,
   }) async {
-    if (kIsWeb) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final formattedCity = _formatCityName(cityName, prefs);
@@ -221,7 +218,6 @@ class WidgetHelper {
   static Future<void> updateDailyContentWidget(
     DailyContentModel content,
   ) async {
-    if (kIsWeb) return;
     try {
       final List<Map<String, String>> items = [];
 

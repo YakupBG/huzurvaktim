@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,19 +86,15 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
       );
 
       for (final player in _beadPlayers) {
-        if (!kIsWeb) {
-          await player.setAudioContext(audioContext);
-          await player.setPlayerMode(PlayerMode.lowLatency);
-        }
+        await player.setAudioContext(audioContext);
+        await player.setPlayerMode(PlayerMode.lowLatency);
         await player.setReleaseMode(ReleaseMode.stop);
         await player.setVolume(1.0);
         await player.setSource(AssetSource('audio/tesbih_tane.wav'));
       }
 
-      if (!kIsWeb) {
-        await _imamePlayer.setAudioContext(audioContext);
-        await _imamePlayer.setPlayerMode(PlayerMode.lowLatency);
-      }
+      await _imamePlayer.setAudioContext(audioContext);
+      await _imamePlayer.setPlayerMode(PlayerMode.lowLatency);
       await _imamePlayer.setReleaseMode(ReleaseMode.stop);
       await _imamePlayer.setVolume(1.0);
       await _imamePlayer.setSource(AssetSource('audio/tesbih_imame.wav'));
@@ -115,7 +110,7 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
         await _imamePlayer.play(
           AssetSource('audio/tesbih_imame.wav'),
           volume: 1.0,
-          mode: kIsWeb ? PlayerMode.mediaPlayer : PlayerMode.lowLatency,
+          mode: PlayerMode.lowLatency,
         );
       } else {
         final player = _beadPlayers[_beadPoolIndex];
@@ -124,7 +119,7 @@ class _ZikirmatikEkraniState extends ConsumerState<ZikirmatikEkrani> {
         await player.play(
           AssetSource('audio/tesbih_tane.wav'),
           volume: 1.0,
-          mode: kIsWeb ? PlayerMode.mediaPlayer : PlayerMode.lowLatency,
+          mode: PlayerMode.lowLatency,
         );
       }
     } catch (e) {

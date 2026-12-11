@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
@@ -23,14 +22,12 @@ void main() async {
     ),
   );
 
-  // Arka plan servislerini uygulama açıldıktan sonra tetikliyoruz (Mobil için)
+  // Arka plan servislerini uygulama açıldıktan sonra tetikliyoruz (Mobil)
   NotificationService().init();
-  if (!kIsWeb) {
-    try {
-      await HomeWidget.initiallyLaunchedFromHomeWidget();
-    } catch (e) {
-      debugPrint("HomeWidget başlatma atlandı: $e");
-    }
+  try {
+    await HomeWidget.initiallyLaunchedFromHomeWidget();
+  } catch (e) {
+    debugPrint("HomeWidget başlatma atlandı: $e");
   }
 }
 

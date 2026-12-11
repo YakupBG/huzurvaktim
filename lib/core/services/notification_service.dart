@@ -42,7 +42,6 @@ class NotificationService {
       _isPlaying = (state == PlayerState.playing);
     });
 
-    if (kIsWeb) return;
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidSettings);
 
@@ -134,25 +133,23 @@ class NotificationService {
     String? payload,
     bool playEzan = true,
   }) async {
-    if (!kIsWeb) {
-      const androidDetails = AndroidNotificationDetails(
-        'ezan_vakitleri_channel_v2',
-        'Ezan Vakti Bildirimleri',
-        channelDescription: 'Ezan vakti ve sesli ezan bildirimleri',
-        importance: Importance.max,
-        priority: Priority.high,
-        playSound: true,
-      );
+    const androidDetails = AndroidNotificationDetails(
+      'ezan_vakitleri_channel_v2',
+      'Ezan Vakti Bildirimleri',
+      channelDescription: 'Ezan vakti ve sesli ezan bildirimleri',
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+    );
 
-      const details = NotificationDetails(android: androidDetails);
-      await _notificationsPlugin.show(
-        id,
-        title,
-        body,
-        details,
-        payload: payload,
-      );
-    }
+    const details = NotificationDetails(android: androidDetails);
+    await _notificationsPlugin.show(
+      id,
+      title,
+      body,
+      details,
+      payload: payload,
+    );
 
     if (playEzan) {
       await playEzanSound();
