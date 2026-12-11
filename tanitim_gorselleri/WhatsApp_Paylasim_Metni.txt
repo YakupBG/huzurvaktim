@@ -1,0 +1,16 @@
+=== WHATSAPP GRUP / SOHBET PAYLAŞIM METNİ ===
+
+🕌 *HUZUR VAKTİM – Ezan Vakitleri & İbadet Rehberi*
+_Vaktinde İbadet, Kalpte Huzur_ ✨
+
+Diyanet uyumlu namaz vakitlerini reklamsız, sade ve modern bir tasarımla takip edebileceğiniz *Huzur Vaktim* uygulaması hazır!
+
+🌟 *Öne Çıkan Özellikler:*
+🕰️ *Diyanet Uyumlu Vakitler:* Canlı geri sayım, GPS ile otomatik ilçe bulma, 5 ve 30 günlük imsakiye.
+⌚ *Akıllı Saat Sessiz Modu:* Telefon sessizdeyken yalnızca akıllı saatinize titreşimli vakit bildirimi gönderir.
+🎵 *10 Yerleşik Ezan Makamı:* Saba, Rast, Hicaz, Segâh, İstanbul, Mekke, Medine, Kudüs _(internetsiz çalışır)_.
+🧭 *Kıble & Tesbih Sesli Zikirmatik:* Titreşim onaylı kıble pusulası ve gerçek tesbih çekme sesli zikirmatik.
+📱 *3 Ana Ekran Widget'ı & 366 Gün İçerik:* Her gün yeni bir Ayet, Hadis, Dua ve Vecize.
+
+📥 *Proje / İndirme:*
+https://github.com/YakupBG/huzurvaktim
